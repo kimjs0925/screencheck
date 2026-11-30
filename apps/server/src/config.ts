@@ -11,9 +11,9 @@ export function loadAccounts(): Record<string, string> {
 }
 
 export function allowedOrigins(production: boolean): Set<string> {
-  const configured = process.env.PUBLIC_ORIGIN || process.env.RENDER_EXTERNAL_URL;
+  const configured = process.env.PUBLIC_ORIGIN || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : undefined) || process.env.RENDER_EXTERNAL_URL;
   if (production && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 || !configured?.startsWith('https://'))) {
-    throw new Error('운영 환경에는 32자 이상 SESSION_SECRET과 HTTPS PUBLIC_ORIGIN 또는 RENDER_EXTERNAL_URL이 필요합니다.');
+    throw new Error('운영 환경에는 32자 이상 SESSION_SECRET과 HTTPS 접속 주소(PUBLIC_ORIGIN 또는 호스팅 도메인)가 필요합니다.');
   }
   const origins = new Set<string>();
   if (configured) origins.add(new URL(configured).origin);

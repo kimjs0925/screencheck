@@ -35,27 +35,27 @@ npm run build
 
 GitHub Actions는 push와 pull request에서 테스트와 빌드를 실행합니다.
 
-## GitHub 및 Render 배포
+## GitHub 및 Railway 배포
 
-GitHub Pages는 이 프로그램의 Node.js·Socket.IO 서버를 실행할 수 없으므로 서버를 지원하는 호스팅을 사용해야 합니다. 저장소에는 Render Blueprint `render.yaml`을 포함했습니다.
+GitHub Pages는 이 프로그램의 Node.js·Socket.IO 서버를 실행할 수 없으므로 서버를 지원하는 호스팅을 사용해야 합니다. 저장소에는 Railway용 `Dockerfile`과 `railway.json`을 포함했습니다. Docker 빌드 단계에서 TypeScript와 웹 정적 파일을 생성하고, 실행 이미지에는 운영 의존성과 빌드 결과만 넣습니다. 로컬 비밀번호 파일은 Docker 이미지에도 포함하지 않습니다.
 
-1. Render에서 GitHub 저장소를 연결하고 Blueprint를 생성하거나 Node Web Service를 만듭니다.
-2. 빌드 명령: `npm ci --include=dev && npm run build`
-3. 시작 명령: `npm start`, 상태 확인 경로: `/healthz`
-4. `NODE_ENV=production`과 32자 이상 임의 `SESSION_SECRET`을 설정합니다. Blueprint는 SESSION_SECRET을 자동 생성합니다.
+1. Railway에서 GitHub 저장소 `kimjs0925/screencheck`의 main 브랜치를 연결합니다. Root Directory는 저장소 루트입니다.
+2. Dockerfile을 자동 감지해 빌드합니다. 별도 Build Command는 입력하지 않습니다.
+3. 시작 명령과 상태 확인 경로(`/healthz`)는 `railway.json`에 지정되어 있습니다. 서버는 Railway의 PORT와 0.0.0.0을 사용합니다.
+4. Variables에서 `NODE_ENV=production`과 32자 이상 임의 `SESSION_SECRET`을 설정합니다.
 5. `TEACHER_ACCOUNTS_JSON`을 **비밀 환경변수**로 설정합니다. 값은 교사 아이디를 키, bcrypt 해시를 값으로 하는 JSON 객체입니다. 개발용 accounts.json을 GitHub에 올리지 마세요.
-6. Render 기본 주소는 자동 제공되는 `RENDER_EXTERNAL_URL`을 사용합니다. 사용자 도메인을 사용하면 `PUBLIC_ORIGIN=https://실제도메인`도 설정합니다.
+6. Settings → Networking → Generate Domain으로 공개 HTTPS 주소를 생성합니다. 앱은 Railway의 `RAILWAY_PUBLIC_DOMAIN`에 https://를 붙여 허용 출처로 사용합니다. 사용자 도메인을 사용하면 `PUBLIC_ORIGIN=https://실제도메인`도 설정합니다. 개발용 PUBLIC_ORIGIN을 운영 환경에 복사하지 마세요.
 7. 인스턴스 수는 1개를 유지하세요. 수업방과 세션은 메모리 상태이므로 다중 인스턴스나 수업 중 재배포를 지원하지 않습니다.
 
-무료 플랜은 비활성 상태에서 절전될 수 있고 다시 접속할 때 시작 지연이 있습니다. 학교망·서로 다른 네트워크의 실영상 연결에는 학교 승인 TURN 서버가 필요할 수 있습니다. 배포 URL이 열리는 것과 실제 영상 연결 검증은 구분해야 합니다.
+학교망·서로 다른 네트워크의 실영상 연결에는 학교 승인 TURN 서버가 필요할 수 있습니다. 배포 URL이 열리는 것과 실제 영상 연결 검증은 구분해야 합니다.
 
 `.env`, `data/`, 브라우저 테스트 기록은 Git에서 제외됩니다. 비밀값을 GitHub Actions 로그나 저장소 파일에 넣지 마세요.
 
-배포용 비밀값을 처음 생성할 때는 `npx tsx apps/server/src/deployment-credentials.ts`를 실행하세요. `data/deployment-secrets.json`의 각 값을 Render 환경변수로 설정하고, 로그인 비밀번호는 `data/deployment-login.txt`에서 확인합니다. 이 파일들은 로컬에만 보관합니다. Blueprint에서 SESSION_SECRET을 자동 생성했다면 그 값을 그대로 사용해도 됩니다. 운영 테스트는 HTTPS 프록시 뒤의 Secure·HttpOnly 쿠키, 환경변수 계정 로그인, 허용되지 않은 Origin 차단과 health 응답을 검증합니다.
+배포용 비밀값을 처음 생성할 때는 `npx tsx apps/server/src/deployment-credentials.ts`를 실행하세요. `data/deployment-secrets.json`의 각 값을 Railway 환경변수로 설정하고, 로그인 비밀번호는 `data/deployment-login.txt`에서 확인합니다. 이 파일들은 로컬에만 보관합니다. 운영 테스트는 HTTPS 프록시 뒤의 Secure·HttpOnly 쿠키, 환경변수 계정 로그인, 허용되지 않은 Origin 차단과 health 응답을 검증합니다.
 
 ## HTTPS 및 배포
 
-`.env.example`을 `.env`로 복사하고 임의 SESSION_SECRET과 실제 PUBLIC_ORIGIN을 설정하세요. 운영에서는 NODE_ENV=production 및 HTTPS origin이 필수입니다. Render 외의 서버는 `TEACHER_ACCOUNTS_JSON`도 설정해야 합니다.
+직접 서버를 운영한다면 `.env.example`을 `.env`로 복사하고 임의 SESSION_SECRET과 실제 PUBLIC_ORIGIN을 설정하세요. 운영에서는 NODE_ENV=production, HTTPS origin과 `TEACHER_ACCOUNTS_JSON`이 필수입니다.
 
 ```powershell
 npm run build

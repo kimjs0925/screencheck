@@ -18,6 +18,7 @@ test('Render HTTPS 주소를 허용하고 운영 localhost와 짧은 비밀값�
  const before={...process.env};
  try {
    delete process.env.PUBLIC_ORIGIN;
+   delete process.env.RAILWAY_PUBLIC_DOMAIN;
    process.env.RENDER_EXTERNAL_URL='https://example.onrender.com';
    process.env.SESSION_SECRET='x'.repeat(48);
    const origins=allowedOrigins(true);
@@ -25,5 +26,15 @@ test('Render HTTPS 주소를 허용하고 운영 localhost와 짧은 비밀값�
    assert.equal(origins.has('http://127.0.0.1:5173'),false);
    process.env.SESSION_SECRET='short';
    assert.throws(()=>allowedOrigins(true),/SESSION_SECRET/);
- } finally {for(const key of ['PUBLIC_ORIGIN','RENDER_EXTERNAL_URL','SESSION_SECRET']){if(before[key]===undefined)delete process.env[key];else process.env[key]=before[key];}}
+ } finally {for(const key of ['PUBLIC_ORIGIN','RAILWAY_PUBLIC_DOMAIN','RENDER_EXTERNAL_URL','SESSION_SECRET']){if(before[key]===undefined)delete process.env[key];else process.env[key]=before[key];}}
+});
+test('Railway 공개 도메인으로 HTTPS 출처를 구성한다',()=>{
+ const before={...process.env};
+ try {
+  delete process.env.PUBLIC_ORIGIN;
+  delete process.env.RENDER_EXTERNAL_URL;
+  process.env.RAILWAY_PUBLIC_DOMAIN='screencheck-production.up.railway.app';
+  process.env.SESSION_SECRET='s'.repeat(48);
+  assert.deepEqual([...allowedOrigins(true)],['https://screencheck-production.up.railway.app']);
+ }finally{for(const key of ['PUBLIC_ORIGIN','RAILWAY_PUBLIC_DOMAIN','RENDER_EXTERNAL_URL','SESSION_SECRET']){if(before[key]===undefined)delete process.env[key];else process.env[key]=before[key];}}
 });
