@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: seokam-class-monitor
+    runtime: node
+    plan: free
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TEACHER_ACCOUNTS_JSON
+        sync: false

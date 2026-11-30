@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import {hashSync} from 'bcryptjs';
+import {mkdirSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
+const [username,password]=process.argv.slice(2);
+if(!username || !password || password.length<12) throw Error('사용법: npm run account -- 아이디 12자이상비밀번호');
+mkdirSync('data',{recursive:true});
+const accounts=existsSync('data/accounts.json')?JSON.parse(readFileSync('data/accounts.json','utf8')):{};
+accounts[username]=hashSync(password,12);
+writeFileSync('data/accounts.json',JSON.stringify(accounts,null,2));
+console.log('교사 계정을 저장했습니다.');
