@@ -51,6 +51,8 @@ GitHub Pages는 이 프로그램의 Node.js·Socket.IO 서버를 실행할 수 �
 
 `.env`, `data/`, 브라우저 테스트 기록은 Git에서 제외됩니다. 비밀값을 GitHub Actions 로그나 저장소 파일에 넣지 마세요.
 
+배포용 비밀값을 처음 생성할 때는 `npx tsx apps/server/src/deployment-credentials.ts`를 실행하세요. `data/deployment-secrets.json`의 각 값을 Render 환경변수로 설정하고, 로그인 비밀번호는 `data/deployment-login.txt`에서 확인합니다. 이 파일들은 로컬에만 보관합니다. Blueprint에서 SESSION_SECRET을 자동 생성했다면 그 값을 그대로 사용해도 됩니다. 운영 테스트는 HTTPS 프록시 뒤의 Secure·HttpOnly 쿠키, 환경변수 계정 로그인, 허용되지 않은 Origin 차단과 health 응답을 검증합니다.
+
 ## HTTPS 및 배포
 
 `.env.example`을 `.env`로 복사하고 임의 SESSION_SECRET과 실제 PUBLIC_ORIGIN을 설정하세요. 운영에서는 NODE_ENV=production 및 HTTPS origin이 필수입니다. Render 외의 서버는 `TEACHER_ACCOUNTS_JSON`도 설정해야 합니다.

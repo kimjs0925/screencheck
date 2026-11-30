@@ -1,0 +1,10 @@
+import {randomBytes} from 'node:crypto';
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
+import {hashSync} from 'bcryptjs';
+const filename='data/deployment-secrets.json';
+if(existsSync(filename))throw Error('배포 비밀값이 이미 있습니다. 기존 파일을 사용하세요.');
+mkdirSync('data',{recursive:true});
+const password=randomBytes(24).toString('base64url');
+writeFileSync(filename,JSON.stringify({TEACHER_ACCOUNTS_JSON:JSON.stringify({teacher:hashSync(password,12)}),SESSION_SECRET:randomBytes(48).toString('hex')},null,2),{mode:0o600});
+writeFileSync('data/deployment-login.txt',`석암 클래스 모니터 웹 배포용 계정\n아이디: teacher\n비밀번호: ${password}\n\n배포 URL은 배포 완료 후 안내합니다. 로컬 개발 계정과 다른 계정입니다.\n`,{mode:0o600});
+console.log('data/deployment-secrets.json과 data/deployment-login.txt를 생성했습니다. GitHub에 올리지 마세요.');
